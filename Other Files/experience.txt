@@ -1,0 +1,101 @@
+To: Dr. Wu 
+
+From: Wesley Balsimo 
+
+Date: 12/3/2026 
+
+Subject: Internship Experience at Deere 
+
+ 
+
+This paper describes my work experience at John Deere from March 2026 until the present. I have been working on the controller team doing embedded software work. Our team consists of about 25 people, four of us are dedicated to software development.  
+
+Since I started, I have improved my technical knowledge by working on in-industry problems, using modern software and modern coding languages, and learning how to write more robust code. I have also developed professional skills by working together with my team to solve problems that we couldn’t have done ourselves, by taking part in code reviews across our team, and by being a part of many team meetings to not only discuss plans but to collectively learn together. I have also led a project from start to finish across multiple teams and successfully handed the finished project off to them. 
+
+ 
+
+Over the course of my time at Deere, I have helped my team by doing many small tasks while also taking on some larger projects. Some small things I did for the team were fixing bugs, warnings, and small errors throughout our code base when others didn’t have time to be working on those things. I also got the opportunity early on to work with another part-time student doing testing for our larger team. This opportunity gave me insight into how my role and team fit into the larger picture at Deere and how to better support my team.  
+
+I also got the opportunity to take part in more formal learning activities put on by the larger Fargo team and by the student leadership group. These events not only gave my technical knowledge but gave me insight into how to grow professionally as an engineer and make connections in industry. 
+
+ 
+
+The first larger project that was assigned to me was to rewrite some of our variable definitions for our system basis chip header file. Originally, it was found that a couple functions were not working like they should and it turned out that a definition in the header file did not match up with the register layout in the datasheet.  
+
+After that problem was found, it was handed to me to go through the definitions and make sure that the rest of the definitions were correct. After a little bit of digging through the datasheets, it was found that many definitions were wrong and needed to be changed. At first, it was a challenge sorting through many different datasheets to make sure all the registers were defined. Eventually I started getting comfortable with their layout and they started making more sense.   
+
+I started by trying to start from scratch and write a different header file for each SBC revision. The problem with this solution is that many files would need to be changed to accommodate this scenario. Because of this constraint, I had to learn how to accommodate multiple different versions of a file into one. I accomplished this by using many #define statements. This allows one file to contain multiple definitions of the same variable without needing multiple files. 
+
+Another challenge with this project was writing the code neatly and efficiently to make it easier to read and decipher while also keeping the style of how the rest of the code is written. It was especially challenging because the way our team writes code is very different to how I was taught in some of my classes. 
+
+ Working on the SBC register fix taught me how to read and use datasheets more effectively and to start writing code that is easier to understand and use. 
+
+ 
+
+One of the next projects I worked on was what I called the file delta script. Our department had a problem where we would make a code revision and send it out without releasing an update because the change was small enough where it did not warrant a change in the version title. This could eventually snowball and cause different people to have different code that was labeled as the same code. The solution our team came up with was for us to store some information about the changes made to the code on the micro’s flash memory. 
+
+This was especially challenging because these changes would have to be created at compile time and be compiled as well. Because of this, and how our projects are compiled, I had to learn a couple of new languages to me. Them being specifically Make and PowerShell scripts. Both are already used elsewhere in our projects. The general pipeline I came up with was when a user would go to compile a project, a PowerShell script would run a Python script that executed the git commands to grab the current git hash and diff. The script would parse the names of the files that were changed into a list. The python script would then check the git ignored files against the packages that were pulled in. If it found a file that was changed it would append the list. The Python script returned the list to the PowerShell script which defines it as a global variable. This gets picked up by the Makefile which defines it as a valid variable for all the C files to read. 
+
+The next challenge was testing to see if this script worked. I had to learn how to use our software to communicate with the micro and see if it all worked. I also had to come up with all the tests to run. 
+
+Working on the file delta script taught me how to leverage different coding languages to make a project run smoother. I also learned how to use our proprietary software to communicate with the microcontrollers we are using. 
+
+ 
+
+ 
+
+Around the beginning of the summer, I started working on what we call the ECAD tool for our mechanical department. When our mechanical team receives a board design to work on it will be in the form of an ECAD drawing. A set of files which Creo, the cad software John Deere uses, cannot read. Our mechanical team needed a way to import those drawings into Creo to do their job. There was an existing tool that a former employee made but support was running out and it would often break. The mechanical team reached out to our department to see if we could help debug it. We came up with the conclusion that the tool should just be remade from scratch. 
+
+I took on this job and was the sole developer for the new tool. I chose to write the script in Python because it has very powerful data manipulation tools. A major problem was that I didn’t know how the format of the ECAD drawings worked, how to use Creo, or how the old tool worked. I had to figure out how to translate and rebuild about 10,000 lines of VBA into a working Python program.  
+
+Over the course of the summer, I scheduled meetings with some of the mechanical team to learn more about Creo and what they needed the tool to exactly do. I worked with them to develop a user interface that suited their needs as well. Once I finished all I could, I rolled it out to part of their team for testing and helped them set it up and write documentation for the new tool. Once confirmed that there were no major flaws, I helped with bug fixing and finally handed the tool off to their team lead. 
+
+Working on the ECAD tool taught me how to lead a project and tackle large problems. What started as a small project grew into a very large and complex one. 
+
+ 
+
+The first project I worked on that I saw from the beginning was a project brought to our team from the sensors division. They had a new sensor design with a microcontroller on board that needed test code written for it. That part of the project was handed over to our team. I got to sit in and participate in the handoff meeting and to see how the timeline of the project was laid out. I was responsible for setting up the project repository and writing one of the drivers needed. 
+
+Getting to learn how our code repositories are set up was very interesting because they are significantly more complex than anything I have seen in any class. Writing the drivers was also challenging. Having to reference both the datasheet and schematic to figure out exactly what needed to be written was difficult and took time. The real challenging part was writing the code in a way that it could be reused later down the line. The final code tuned out well and is waiting for implementation. 
+
+Working on the EAS3.0 project taught me how to interpret schematics and use data sheets to help me write a new driver for a piece of equipment. 
+
+ 
+
+ 
+
+ 
+
+Technical skills developed 
+
+Learned how to effectively use the terminal for code development 
+
+Learned how to use Git and GitHub for version control and code sharing. 
+
+Learned how to write code based on data sheets, schematics, and other technical documents 
+
+Learned how to write in different languages and how to effectively combine them into one project. 
+
+Learned how to use software from the manufacturer and proprietary software to communicate and program microcontrollers. 
+
+ 
+
+Professional skills developed 
+
+Learned how to effectively lead and participate in meetings 
+
+Learned how to ask better questions  
+
+Learned how to be a good team member 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
