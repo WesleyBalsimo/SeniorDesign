@@ -75,8 +75,8 @@ class _NullMotor:
 
 
 class StepperEngine:
-    def __init__(self, motors, tick_hz=4000, v_min=100, v_max=1500,
-                 accel=3000, hold=True):
+    def __init__(self, motors, tick_hz=1000, v_min=100, v_max=600,
+                 accel=1500, hold=False):
         """
         motors  : [motor0, motor1]   (X, Y). Use None for an axis with no
                   motor, e.g. [motor, None] for a single-motor setup. Moves
@@ -111,7 +111,22 @@ class StepperEngine:
         gc.collect()
         self._cb = self._tick              # keep one bound-method object
         self.timer = Timer(-1)
-        self.timer.init(freq=tick_hz, mode=Timer.PERIODIC, callback=self._cb)
+        self._timer_on = False             # timer only runs after the first move
+
+    def _start_timer(self):
+        if not self._timer_on:
+            self.timer.init(freq=self.tick_hz, mode=Timer.PERIODIC,
+                            callback=self._cb)
+            self._timer_on = True
+
+    def close(self):
+        """Stop everything and de-energise the coils. Safe to call any time."""
+        self.running = False
+        if self._timer_on:
+            self.timer.deinit()
+            self._timer_on = False
+        self.motors[0].release()
+        self.motors[1].release()
 
     # ---------------------------------------------------------------- config
     def set_profile(self, v_min=None, v_max=None, accel=None):
@@ -197,6 +212,7 @@ class StepperEngine:
         self.acc = 0
         self.err = self.nmj >> 1
         self.remaining = remaining
+        self._start_timer()
         self.running = True                  # last: arms the tick handler
 
     def stop(self, smooth=False):

@@ -51,9 +51,11 @@ LIMITS = (Pin(10, Pin.IN, Pin.PULL_UP),   # placeholder pins - X, Y
 
 motor_x = HalfStepMotor(0) if USE_X else None   # GPIO 0-3
 motor_y = HalfStepMotor(4) if USE_Y else None   # GPIO 4-7 (assumed)
-# Test code ran at 1 ms/half step = 1000 steps/s, so stay at or below that.
-engine = StepperEngine([motor_x, motor_y], tick_hz=4000,
-                       v_min=100, v_max=800, accel=2000, hold=True)
+# Conservative start: 1 kHz tick (same as your 1 ms test code). Raise tick_hz
+# and v_max only after timer_test.py shows the Pico can really do it.
+# hold=False releases the coils after each move (cooler, safer while debugging).
+engine = StepperEngine([motor_x, motor_y], tick_hz=1000,
+                       v_min=100, v_max=600, accel=1500, hold=False)
 
 
 # ------------------------------------------------------------- homing
@@ -124,10 +126,11 @@ def raw_steps(axis, direction, n):
 
 
 # ------------------------------------------------------------- commands
-MOTION = "GHMJFB"
+MOTION = "GHMJFB"          # commands that start movement (rejected with BUSY if moving)
 
 
 def handle(line):
+    """Parse one line from the serial port and run the command."""
     global ECHO
     p = line.split()
     if not p:
@@ -137,7 +140,9 @@ def handle(line):
         print("BUSY")
         return
     try:
+        # ===================== MOTION COMMANDS =====================
         if c == "G":
+            # G x y [spd]  - move to absolute x,y in mm; replies DONE when finished
             x, y = float(p[1]), float(p[2])
             spd = int(p[3]) if len(p) > 3 else None
             tx, ty = round(x * STEPS_PER_MM[0]), round(y * STEPS_PER_MM[1])
@@ -146,50 +151,80 @@ def handle(line):
                 print("target steps x=%d y=%d (from %d,%d)" % (tx, ty, cx, cy))
             if not engine.move_to(tx, ty, speed=spd):
                 print("DONE %.3f %.3f" % pos_mm())      # already there
+
         elif c == "H":
+            # H [x|y]  - home both axes, or just one; replies HOMED / HOME_FAIL
             axes = (axis_arg(p[1]),) if len(p) > 1 else (0, 1)
             print("HOMED" if home(axes) else "HOME_FAIL")
-        elif c == "P":
-            print("POS %.3f %.3f" % pos_mm())
-        elif c == "Z":
-            engine.set_position(0, 0)
-            print("OK")
+
         elif c == "X":
+            # X  - stop immediately
             engine.stop()
             print("OK")
+
+        elif c == "Z":
+            # Z  - declare the current position as 0,0 (no movement)
+            engine.set_position(0, 0)
+            print("OK")
+
+        # ===================== POSITION / SETTINGS =====================
+        elif c == "P":
+            # P  - report position in mm
+            print("POS %.3f %.3f" % pos_mm())
+
         elif c == "V":
+            # V vmax accel  - set default speed (steps/s) and acceleration (steps/s^2)
             engine.set_profile(v_max=int(p[1]), accel=int(p[2]))
             print("OK")
+
+        # ===================== DEBUG COMMANDS =====================
         elif c == "S":
+            # S  - status: steps, mm, speed, limits, motors, profile
             status()
+
+        elif c == "L":
+            # L  - show limit switch states
+            print("LIMITS X=%s Y=%s" % (switch_state(0), switch_state(1)))
+
         elif c == "M":
+            # M axis n [spd]  - move one axis n half steps (relative), with ramp
             a, n = axis_arg(p[1]), int(p[2])
             spd = int(p[3]) if len(p) > 3 else None
             d = [0, 0]
             d[a] = n
             if not engine.move_by(d[0], d[1], speed=spd):
                 print("ERR nothing to move (axis missing or n=0)")
+
         elif c == "J":
+            # J axis dir [spd]  - jog continuously (dir = 1 or -1) until X is sent
             a, d = axis_arg(p[1]), int(p[2])
             spd = int(p[3]) if len(p) > 3 else None
             if not engine.jog(a, d, spd):
                 print("ERR no motor on that axis")
             else:
                 print("JOGGING (send X to stop)")
+
         elif c == "F" or c == "B":
+            # F axis [n]  - n raw half steps forward, no ramp (wiring check)
+            # B axis [n]  - n raw half steps backward
             a = axis_arg(p[1])
             n = int(p[2]) if len(p) > 2 else 1
             raw_steps(a, 1 if c == "F" else -1, n)
-        elif c == "L":
-            print("LIMITS X=%s Y=%s" % (switch_state(0), switch_state(1)))
+
         elif c == "R":
+            # R  - release the coils (no holding current)
             engine.release()
             print("OK")
+
         elif c == "E":
+            # E  - toggle echo of typed characters
             ECHO = not ECHO
             print("echo", ECHO)
+
         elif c == "?":
+            # ?  - print the help text
             print(__doc__)
+
         else:
             print("ERR unknown command (? for help)")
     except (ValueError, IndexError):
@@ -226,6 +261,7 @@ def run(terminal=TERMINAL):
         prompt()
 
     while True:
+        # ---- 1. read any characters waiting on the USB serial port ----
         while poll.poll(0):
             ch = sys.stdin.read(1)
             if not ch:
@@ -234,13 +270,13 @@ def run(terminal=TERMINAL):
                 prev = ch
                 continue
             prev = ch
-            if ch in "\r\n":
+            if ch in "\r\n":                       # end of line -> run the command
                 if ECHO:
                     sys.stdout.write("\r\n")
                 handle(buf)
                 buf = ""
                 prompt()
-            elif ch in "\x08\x7f":
+            elif ch in "\x08\x7f":                  # backspace / delete
                 if buf:
                     buf = buf[:-1]
                     if ECHO:
@@ -250,6 +286,7 @@ def run(terminal=TERMINAL):
                 if ECHO:
                     sys.stdout.write(ch)
 
+        # ---- 2. announce DONE when a move that was running has finished ----
         busy = engine.busy
         if was_busy and not busy:
             if ECHO:
@@ -257,8 +294,11 @@ def run(terminal=TERMINAL):
             print("DONE %.3f %.3f" % pos_mm())
             prompt()
         was_busy = busy
-        time.sleep_ms(1)
+        time.sleep_ms(1)            # motion itself runs on the timer, not here
 
 
 if __name__ == "__main__":
-    run(TERMINAL)
+    try:
+        run(TERMINAL)
+    finally:                      # Ctrl-C or any crash: never leave coils powered
+        engine.close()
