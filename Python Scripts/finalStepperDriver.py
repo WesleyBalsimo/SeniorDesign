@@ -83,9 +83,10 @@ def mSleep(motor):
 STEP_SEQUENCE = (pos1, pos1_5, pos2, pos2_5, pos3, pos3_5, pos4, pos4_5)
 STEP_FREQUENCY_HZ = 1500  # Adjust this value as needed
 
-STEPS_PER_BIN = 610
+STEPS_PER_BIN_X = 580
+STEPS_PER_BIN_Y = 450
 GAP_BETWEEN_SETS = 347
-BIN_1_POSITION = [5350, 2625]
+BIN_1_POSITION = [1500, 2050]
 
 motor1_state = [0, 1, 0, False, False]
 motor2_state = [0, 1, 0, False, False]
@@ -181,7 +182,7 @@ def start_motor_steps(distance_ticks):
 def calibrate_motors():
     global x_position, y_position, reps_since_calibration
     global done_flag, limit_trip_pending, calibrating
-    print("Calibrating motors...")
+    #print("Calibrating motors...")
     calibrating = True
     limit_trip_pending = False
     done_flag = False
@@ -197,52 +198,76 @@ def calibrate_motors():
     x_position = 0
     y_position = 0
     reps_since_calibration = 0
-    print("Calibration complete.")
+    #print("Calibration complete.")
 
 def solenoid_in():
-    print("Solenoid going in")
+    #print("Solenoid going in")
     solenoid1.value(1)
     solenoid2.value(0)
     sleep_ms(2000)
     solenoid1.value(0)
 def solenoid_out():
-    print("Solenoid going out")
+    #print("Solenoid going out")
     solenoid1.value(0)
     solenoid2.value(1)
     sleep_ms(2000)
     solenoid2.value(0)
 
-def calculate_steps_needed(input_x, input_y):
+def calculate_steps_needed(input_y, input_x):
     global x_position, y_position
 
     #accout for 1-based indexing
     input_x = int(input_x) - 1 
     input_y = int(input_y) - 1
+    #print("Input X:", input_x, "Input Y:", input_y)
     
-    x_in_steps = input_x * (STEPS_PER_BIN) + BIN_1_POSITION[0]
+    x_in_steps = input_x * (STEPS_PER_BIN_X) + BIN_1_POSITION[0]
     
     #account for gap between sets of bins
     if input_x > 8:
         x_in_steps = x_in_steps + GAP_BETWEEN_SETS 
     
-    y_in_steps = input_y * (STEPS_PER_BIN) + BIN_1_POSITION[1]
+    y_in_steps = input_y * (STEPS_PER_BIN_Y) + BIN_1_POSITION[1]
 
     delta_x = x_in_steps - x_position
     delta_y = y_in_steps - y_position
+    #print("Delta X:", delta_x, "Delta Y:", delta_y)
     return delta_x, delta_y
+
+
+def locationFromString(location: str):
+    if "," in location:
+        if location.count(",") != 1:
+            raise ValueError("Location must contain one comma.")
+        letters, number = location.split(",")
+    else:
+        i = 0
+        while i < len(location) and location[i].isalpha():
+            i += 1
+        letters, number = location[:i], location[i:]
+
+    if not letters or not letters.isalpha() or not number.isdigit():
+        raise ValueError("Location must be letters followed by a number.")
+
+    x = int(number)
+    y = 0
+    for char in letters.upper():
+        y = y * 26 + (ord(char) - ord('A') + 1)
+
+    return (x, y) # NOTE: Uses 1-based indexing
 
 calibrate_motors()
 while True:
-    command = input("Enter x_ticks,y_ticks or C to calibrate: ").strip()
+    command = input().strip()
 
     if command in ("Calibrate", "calibrate", "C", "c"):
         calibrate_motors()
         continue
 
     try:
-        bin_x, bin_y = (int(value.strip()) for value in command.split(","))
+        bin_x, bin_y = locationFromString(command)
     except ValueError:
-        print("Invalid command. Enter two comma-separated integer distances.")
+        #print("Invalid location. Enter a grid location such as A,6.")
         continue
 
     distance1, distance2 = calculate_steps_needed(bin_x, bin_y)
@@ -251,14 +276,14 @@ while True:
         start_motor1_steps(distance1)
         start_motor2_steps(distance2)
     except RuntimeError as error:
-        print("Move could not start:", error)
+        #print("Move could not start:", error)
         continue
 
     while motor1_state[0] > 0 or motor2_state[0] > 0:
         sleep_ms(1)
 
     if limit_trip_pending:
-        print("Limit switch tripped; recalibrating.")
+        #print("Limit switch tripped; recalibrating.")
         limit_trip_pending = False
         calibrate_motors()
     elif done_flag:
@@ -266,7 +291,6 @@ while True:
         solenoid_in()
         x_position += distance1
         y_position += distance2
-        print('X position:', x_position, 'Y position:', y_position)
+        #print('X position:', x_position, 'Y position:', y_position)
         done_flag = False
         print("done")
-
