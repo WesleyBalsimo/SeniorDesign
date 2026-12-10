@@ -1,36 +1,37 @@
 # This is mostly a test file to debug and showcase movement
-
-from machine import Pin
 from time import sleep
-import functions
+from functions import motor1, motor2, fullstep_forward, fullstep_backward, halfstep_forward, halfstep_backward, mSleep
   
 def main():
     size = 0
     while(size < 100):
-        functions.fullstep_forward(functions.motor1)
+        halfstep_forward(motor1)
         size = size + 1
-    functions.mSleep(functions.motor1)
+    mSleep(motor1)
     size = 0
     sleep(1)
 
     while(size < 100):
-        functions.halfstep_forward(functions.motor1)
+        halfstep_backward(motor1)
         size = size + 1
-    functions.mSleep(functions.motor1)
+    mSleep(motor1)
+    size = 0
+    sleep(1)
+
+    print(size)
+
+    size = 0
+    while(size < 100):
+        halfstep_forward(motor2)
+        size = size + 1
+    mSleep(motor2)
     size = 0
     sleep(1)
 
     while(size < 100):
-        functions.fullstep_forward(functions.motor1)
+        halfstep_backward(motor2)
         size = size + 1
-    functions.mSleep(functions.motor1)
-    size = 0
-    sleep(1)
-
-    while(size < 100):
-        functions.halfstep_backward(functions.motor1)
-        size = size + 1
-    functions.mSleep(functions.motor1)
+    mSleep(motor2)
     size = 0
     sleep(1)
 
