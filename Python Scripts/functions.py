@@ -2,6 +2,9 @@ import machine
 from machine import Pin, bitstream
 from time import sleep
 
+HALFSTEP_SPEED = 1 / 1_000
+FULLSTEP_SPEED = 10 / 1_000
+
 #global x, y coordinates
 coord = [0, 0]
 #enumeration for x and y coordinates
@@ -11,18 +14,18 @@ y = 1 # coord[y] --> coord[1]
 # Motor output
 
 #motor 1 output pins
-pin0 = machine.Pin(0, Pin.OUT)
-pin1 = machine.Pin(1, Pin.OUT)
-pin2 = machine.Pin(2, Pin.OUT)
-pin3 = machine.Pin(3, Pin.OUT)
+pin0 = machine.Pin(2, Pin.OUT)
+pin1 = machine.Pin(3, Pin.OUT)
+pin3 = machine.Pin(4, Pin.OUT)
+pin2 = machine.Pin(5, Pin.OUT)
 
 motor1 = [pin0, pin1, pin2, pin3]
 
 #motor 2 output pins
-pin4 = machine.Pin(4, Pin.OUT)
-pin5 = machine.Pin(5, Pin.OUT)
-pin6 = machine.Pin(6, Pin.OUT)
-pin7 = machine.Pin(7, Pin.OUT)
+pin4 = machine.Pin(6, Pin.OUT)
+pin5 = machine.Pin(7, Pin.OUT)
+pin6 = machine.Pin(8, Pin.OUT)
+pin7 = machine.Pin(9, Pin.OUT)
 
 motor2 = [pin4, pin5, pin6, pin7]
 
@@ -93,60 +96,59 @@ def mSleep(motor):
 #define movement functions for full step and half step sequences
 def fullstep_forward(motor):
     pos1(motor)
-    sleep(3 / 1_000)
+    sleep(FULLSTEP_SPEED)
     pos2(motor)
-    sleep(3 / 1_000)
+    sleep(FULLSTEP_SPEED)
     pos3(motor)
-    sleep(3 / 1_000)
+    sleep(FULLSTEP_SPEED)
     pos4(motor)
-    sleep(3 / 1_000)
+    sleep(FULLSTEP_SPEED)
 
 def halfstep_forward(motor):
     pos1(motor)
-    sleep(1 / 1_000)
+    sleep(HALFSTEP_SPEED)
     pos1_5(motor)
-    sleep(1 / 1_000)
+    sleep(HALFSTEP_SPEED)
     pos2(motor)
-    sleep(1 / 1_000)
+    sleep(HALFSTEP_SPEED)
     pos2_5(motor)
-    sleep(1 / 1_000)
+    sleep(HALFSTEP_SPEED)
     pos3(motor)
-    sleep(1 / 1_000)
+    sleep(HALFSTEP_SPEED)
     pos3_5(motor)
-    sleep(1 / 1_000)
+    sleep(HALFSTEP_SPEED)
     pos4(motor)
-    sleep(1 / 1_000)
+    sleep(HALFSTEP_SPEED)
     pos4_5(motor)
-    sleep(1 / 1_000)
+    sleep(HALFSTEP_SPEED)
 
 def fullstep_backward(motor):
     pos4(motor)
-    sleep(3 / 1_000)
+    sleep(FULLSTEP_SPEED)
     pos3(motor)
-    sleep(3 / 1_000)
+    sleep(FULLSTEP_SPEED)
     pos2(motor)
-    sleep(3 / 1_000)
+    sleep(FULLSTEP_SPEED)
     pos1(motor)
-    sleep(3 / 1_000)
+    sleep(FULLSTEP_SPEED)
 
 def halfstep_backward(motor):
     pos4_5(motor)
-    sleep(1 / 1_000)
+    sleep(HALFSTEP_SPEED)
     pos4(motor)
-    sleep(1 / 1_000)
+    sleep(HALFSTEP_SPEED)
     pos3_5(motor)
-    sleep(1 / 1_000)
+    sleep(HALFSTEP_SPEED)
     pos3(motor)
-    sleep(1 / 1_000)
+    sleep(HALFSTEP_SPEED)
     pos2_5(motor)
-    sleep(1 / 1_000)
+    sleep(HALFSTEP_SPEED)
     pos2(motor)
-    sleep(1 / 1_000)
+    sleep(HALFSTEP_SPEED)
     pos1_5(motor)
-    sleep(1 / 1_000)
+    sleep(HALFSTEP_SPEED)
     pos1(motor)
-    sleep(3 / 1_000)
-    
+    sleep(HALFSTEP_SPEED)
 
 #This function doesnt really work at the moment
 def boardlight(x):
